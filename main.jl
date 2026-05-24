@@ -40,18 +40,25 @@ function plot()
     sort!(dinheiro_gasto)
     cumulative = ecdf(dinheiro_gasto)
 
+    ytick_values = [1.0, 1e-1, 1e-2, 1e-3, 1e-4, 1e-5]
+    ytick_values = filter(v -> v >= minimum(1 .- cumulative.(dinheiro_gasto)) && v <= maximum(1 .- cumulative.(dinheiro_gasto)), ytick_values)
+
     ax2 = Axis(figure[1, 2],
         title="Função de Sobrevivência (Survival Function)",
         xlabel="Dinheiro gasto (R\$)",
         ylabel="Probabilidade de Ainda Não Completar",
         xgridvisible=true,
+        ygridvisible=true,
+        ygridcolor=:gray,
         xticks=0:2000:maximum(dinheiro_gasto),
         xtickformat=values -> ["R\$ $(Int(v))" for v in values],
-        ytickformat=values -> ["$(round(v * 100, digits=2))%" for v in values],
+        yticks=ytick_values,
+        ytickformat=values -> ["$(round(v * 100, sigdigits=3))%" for v in values],
         yscale=log10
     )
     survival = 1 .- cumulative.(dinheiro_gasto)
     lines!(ax2, dinheiro_gasto[1:end-1], survival[1:end-1], color=:blue, linewidth=2)
+    save("album_figurinhas.png", figure)
 
     return figure
 end
